@@ -1,0 +1,112 @@
+<UserControl x:Class="SyncCity.Views.ThreadSpawnerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0A1320">
+    <Border Background="#0A1320" BorderBrush="#13364E" BorderThickness="1" CornerRadius="6" Padding="12">
+        <StackPanel>
+            <TextBlock Text="THREAD SPAWNER" FontFamily="Consolas" FontSize="11" Foreground="#4FBBD8" Margin="0,0,0,8"/>
+
+            <!-- Label -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Label:" FontFamily="Consolas" FontSize="10" Foreground="#6A91A7" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="TbLabel" Grid.Column="1" FontFamily="Consolas" FontSize="11"
+                         Background="#070D15" Foreground="#D9F3FF" BorderBrush="#1C5778" Padding="4,2" Text="Custom"/>
+            </Grid>
+
+            <!-- Action builder row -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <ComboBox x:Name="CbActionType" Grid.Column="0" Width="90" FontFamily="Consolas" FontSize="10"
+                          Background="#070D15" Foreground="#D9F3FF" BorderBrush="#1C5778" SelectedIndex="0"
+                          SelectionChanged="CbActionType_Changed">
+                    <ComboBoxItem Content="Lock"/>
+                    <ComboBoxItem Content="Unlock"/>
+                    <ComboBoxItem Content="Wait"/>
+                </ComboBox>
+
+                <!-- Mutex selector (for Lock/Unlock) -->
+                <ComboBox x:Name="CbResource" Grid.Column="1" FontFamily="Consolas" FontSize="10"
+                          Background="#070D15" Foreground="#D9F3FF" BorderBrush="#1C5778" Margin="4,0,4,0"
+                          DisplayMemberPath="Name"/>
+
+                <!-- Wait ms (for Wait) -->
+                <TextBox x:Name="TbWaitMs" Grid.Column="1" FontFamily="Consolas" FontSize="10"
+                         Background="#070D15" Foreground="#D9F3FF" BorderBrush="#1C5778" Padding="4,2"
+                         Margin="4,0,4,0" Text="1000" Visibility="Collapsed"/>
+
+                <Button x:Name="BtnAdd" Grid.Column="2" Content="+" Click="BtnAdd_Click"
+                        Background="#0E2032" BorderBrush="#69F0AE" Foreground="#69F0AE"
+                        FontFamily="Consolas" FontSize="14" FontWeight="Bold" Padding="6,1" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Action list -->
+            <Border Background="#070D15" BorderBrush="#1B3A50" BorderThickness="1" CornerRadius="4" Padding="6" MaxHeight="120" Margin="0,0,0,6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ActionList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="▸" FontFamily="Consolas" FontSize="10" Foreground="#4FBBD8" Margin="0,0,4,0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding}" FontFamily="Consolas" FontSize="10" Foreground="#9FC0D2"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Control buttons -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="BtnClear" Grid.Column="0" Content="Clear" Click="BtnClear_Click"
+                        Background="#0E2032" BorderBrush="#FF8C8C" Foreground="#FF8C8C"
+                        FontFamily="Consolas" FontSize="11" Padding="6,4" Margin="0,0,4,0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button x:Name="BtnSpawn" Grid.Column="1" Content="⚡ Spawn Thread" Click="BtnSpawn_Click"
+                        Background="#0E2032" BorderBrush="#69F0AE" Foreground="#69F0AE"
+                        FontFamily="Consolas" FontSize="11" FontWeight="Bold" Padding="6,4" Margin="4,0,0,0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

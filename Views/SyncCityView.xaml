@@ -1,0 +1,346 @@
+<UserControl x:Class="SyncCity.Views.SyncCityView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:hx="http://helix-toolkit.org/wpf"
+             xmlns:local="clr-namespace:SyncCity.Views"
+             Background="#050510">
+
+    <UserControl.Resources>
+        <local:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <Style x:Key="PanelBorder" TargetType="Border">
+            <Setter Property="Background" Value="#0A1320"/>
+            <Setter Property="BorderBrush" Value="#13364E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#4FBBD8"/>
+        </Style>
+
+        <Style x:Key="MetricValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#E3F6FF"/>
+        </Style>
+
+        <Style x:Key="MetricLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#6A91A7"/>
+        </Style>
+
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#0E2032"/>
+            <Setter Property="BorderBrush" Value="#1C5778"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#D9F3FF"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#12304A"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#41D7FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#091625"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="390"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: 3D Viewport -->
+        <Grid Grid.Column="0">
+            <!-- 3D Viewport -->
+            <Grid>
+                <hx:HelixViewport3D x:Name="HelixView"
+                                    Background="#050510"
+                                    IsHeadLightEnabled="False"
+                                    MouseDown="HelixView_MouseDown"
+                                    ShowCoordinateSystem="False"
+                                    ShowFrameRate="False"
+                                    ZoomExtentsWhenLoaded="False"/>
+
+                <!-- Title overlay -->
+                <Border HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="18"
+                        Padding="12,8"
+                        Background="#09111CB0"
+                        BorderBrush="#1B5D7D"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <StackPanel>
+                        <TextBlock FontFamily="Consolas"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#4BE3FF"
+                                   Text="SYNCCITY"/>
+                        <TextBlock FontFamily="Consolas"
+                                   FontSize="11"
+                                   Foreground="#82AAC3"
+                                   Text="Circular wait / hold-and-wait deadlock simulator"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Deadlock status banner -->
+                <Border HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,18,0,0"
+                        Padding="18,10"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#0B2316B0"/>
+                            <Setter Property="BorderBrush" Value="#2FCB7A"/>
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDeadlocked}" Value="True">
+                                    <Setter Property="Background" Value="#321010C8"/>
+                                    <Setter Property="BorderBrush" Value="#FF4949"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock FontFamily="Consolas"
+                               FontSize="13"
+                               FontWeight="Bold"
+                               Foreground="#F0FBFF"
+                               Text="{Binding DeadlockStatus}"/>
+                </Border>
+
+                <!-- Bottom hint -->
+                <Border HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="18"
+                        Padding="12,10"
+                        Background="#09111CB0"
+                        BorderBrush="#1B5D7D"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <TextBlock FontFamily="Consolas"
+                               FontSize="11"
+                               Foreground="#9EC9DB"
+                               Text="Left click a pulse to inspect it. Interactive Terminal opens in a separate WSL window."/>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- RIGHT: Sidebar -->
+        <Border Grid.Column="1"
+                Background="#08111D"
+                BorderBrush="#10324B"
+                BorderThickness="1,0,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="18">
+                    <TextBlock FontFamily="Consolas"
+                               FontSize="11"
+                               Foreground="#53C4E5"
+                               Text="KERNEL MONITOR"
+                               Margin="0,0,0,12"/>
+
+                    <!-- Operating Mode -->
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="OPERATING MODE" Margin="0,0,0,10"/>
+                            
+                            <StackPanel Margin="0,0,0,10">
+                                <RadioButton Content="Simulation Mode" 
+                                             Foreground="#D9F3FF"
+                                             FontFamily="Consolas"
+                                             GroupName="ModeGroup"
+                                             IsChecked="{Binding IsSimulationMode}"
+                                             Margin="0,0,0,4"/>
+                                <RadioButton Content="Live WCT Monitor" 
+                                             Foreground="#D9F3FF"
+                                             FontFamily="Consolas"
+                                             GroupName="ModeGroup"
+                                             IsChecked="{Binding IsLiveMonitorMode}"/>
+                            </StackPanel>
+
+                            <!-- Live Monitor controls -->
+                            <StackPanel Visibility="{Binding IsLiveMonitorMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock FontFamily="Consolas" FontSize="11" Foreground="#6A91A7" Text="Target Process" Margin="0,0,0,4"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0"
+                                              ItemsSource="{Binding AvailableProcesses}"
+                                              SelectedItem="{Binding SelectedProcess}"
+                                              Margin="0,0,8,0"
+                                              FontFamily="Consolas"/>
+                                    <Button Grid.Column="1" 
+                                            Content="Refresh" 
+                                            Command="{Binding RefreshProcessesCommand}"
+                                            Padding="8,4"/>
+                                </Grid>
+                                
+                                <Button Content="[DEMO] Launch Real Deadlock App"
+                                        Command="{Binding LaunchCompanionCommand}"
+                                        Style="{StaticResource ActionButton}"
+                                        Margin="0,10,0,0"
+                                        Foreground="#FFC15C"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Metrics -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource PanelBorder}" Margin="0,0,8,8">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource MetricValue}" Text="{Binding ActiveThreads}"/>
+                                <TextBlock Style="{StaticResource MetricLabel}" Text="ACTIVE THREADS"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource PanelBorder}" Margin="8,0,0,8">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource MetricValue}" Foreground="#FFC15C" Text="{Binding LockedResources}"/>
+                                <TextBlock Style="{StaticResource MetricLabel}" Text="LOCKED RESOURCES"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource PanelBorder}" Margin="0,8,8,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource MetricValue}" Foreground="#FFB548" Text="{Binding WaitingThreads}"/>
+                                <TextBlock Style="{StaticResource MetricLabel}" Text="WAITING THREADS"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource PanelBorder}" Margin="8,8,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource MetricValue}" Foreground="#FF5959" Text="{Binding DeadlockedThreads}"/>
+                                <TextBlock Style="{StaticResource MetricLabel}" Text="DEADLOCKED THREADS"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Controls -->
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="CONTROLS" Margin="0,0,0,10"/>
+
+                            <Button Command="{Binding StartCommand}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ActionButton}">
+                                        <Setter Property="Content" Value="[▶ PLAY] Boot Engine"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                <Setter Property="Content" Value="[⏸ PAUSE] Freeze Engine"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                <Setter Property="Content" Value="[▶ RESUME] Unfreeze Engine"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="[PAIR] Inject Circular Wait"
+                                    Command="{Binding SpawnCarCommand}"
+                                    Style="{StaticResource ActionButton}"/>
+
+                            <Button Content="[KILL] Abort Selected Thread"
+                                    Command="{Binding KillCarCommand}"
+                                    Foreground="#FF8C8C"
+                                    Style="{StaticResource ActionButton}"/>
+
+                            <Button Content="[⟲ RESET] Clear Simulation"
+                                    Command="{Binding ResetCommand}"
+                                    Foreground="#CC5555"
+                                    Style="{StaticResource ActionButton}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Thread Spawner -->
+                    <local:ThreadSpawnerPanel x:Name="ThreadSpawnerControl" Margin="0,0,0,12"/>
+
+                    <!-- Selected Thread -->
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="SELECTED THREAD" Margin="0,0,0,10"/>
+                            <TextBlock FontFamily="Consolas"
+                                       FontSize="12"
+                                       Foreground="#C8E8F7"
+                                       LineHeight="18"
+                                       Text="{Binding SelectedCarInfo}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Coffman Conditions -->
+                    <local:CoffmanPanel x:Name="CoffmanPanelControl" Margin="0,0,0,12"/>
+
+                    <!-- Deadlock Strategy -->
+                    <local:StrategyPanel x:Name="StrategyPanelControl" Margin="0,0,0,12"/>
+
+                    <!-- Banker's Calculation Matrix -->
+                    <local:BankerMatrixPanel x:Name="BankerMatrixControl" Margin="0,0,0,12"/>
+
+                    <!-- RAG Panel -->
+                    <local:RagPanel x:Name="RagPanelControl" Height="200" Margin="0,0,0,12"/>
+
+                    <!-- AI Insights -->
+                    <local:AiInsightsPanel x:Name="AiPanelControl" Margin="0,0,0,12"/>
+
+                    <!-- RAG Snapshot -->
+                    <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="RAG SNAPSHOT" Margin="0,0,0,10"/>
+                            <TextBlock FontFamily="Consolas"
+                                       FontSize="11"
+                                       Foreground="#9FC0D2"
+                                       LineHeight="17"
+                                       Text="{Binding ResourceGraphInfo}"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

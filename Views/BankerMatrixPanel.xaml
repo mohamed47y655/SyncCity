@@ -1,0 +1,124 @@
+<UserControl x:Class="SyncCity.Views.BankerMatrixPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0A1320">
+    <Border Background="#0A1320" BorderBrush="#13364E" BorderThickness="1" CornerRadius="6" Padding="12">
+        <StackPanel>
+            <!-- Header -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="BANKER'S CALCULATION MATRIX" FontFamily="Consolas" FontSize="11" Foreground="#4FBBD8"/>
+                <TextBlock x:Name="TbStatus" Grid.Column="1" FontFamily="Consolas" FontSize="9" Foreground="#6A91A7"
+                           Text="{Binding StatusText}"/>
+            </Grid>
+
+            <!-- Safe state indicator -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TbSafeStatus" FontFamily="Consolas" FontSize="12" FontWeight="Bold"
+                           Text="{Binding SafeStatusText}" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="1" FontFamily="Consolas" FontSize="10" Foreground="#9FC0D2"
+                           Text="{Binding SafeSequenceText}"/>
+            </Grid>
+
+            <!-- Available vector -->
+            <Border Background="#070D15" BorderBrush="#1B3A50" BorderThickness="1" CornerRadius="3" Padding="6,3" Margin="0,0,0,6">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Available = " FontFamily="Consolas" FontSize="10" Foreground="#6A91A7"/>
+                    <TextBlock FontFamily="Consolas" FontSize="10" Foreground="#69F0AE" FontWeight="Bold"
+                               Text="{Binding AvailableText}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Dynamic Matrix Grid -->
+            <Border Background="#070D15" BorderBrush="#1B3A50" BorderThickness="1" CornerRadius="4" Padding="2" Margin="0,0,0,6" MinHeight="150" MaxHeight="400">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <DataGrid x:Name="MatrixGrid"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserResizeColumns="False"
+                          CanUserReorderColumns="False"
+                          CanUserSortColumns="False"
+                          HeadersVisibility="Column"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          GridLinesVisibility="None"
+                          BorderThickness="0"
+                          Background="#070D15"
+                          RowBackground="#070D15"
+                          AlternatingRowBackground="#0B1422"
+                          Foreground="#D9F3FF"
+                          FontFamily="Consolas"
+                          FontSize="10"
+                          MaxHeight="200"
+                          RowHeight="22"
+                          ColumnHeaderHeight="24"
+                          ItemsSource="{Binding Rows}">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#0D1A2A"/>
+                            <Setter Property="Foreground" Value="#4FBBD8"/>
+                            <Setter Property="FontFamily" Value="Consolas"/>
+                            <Setter Property="FontSize" Value="9"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="Padding" Value="4,2"/>
+                            <Setter Property="BorderBrush" Value="#1B3A50"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="BorderBrush" Value="#1B3A50"/>
+                            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                            <Setter Property="Padding" Value="4,2"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridCell">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Background" Value="#070D15"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CanFinish}" Value="True">
+                                    <Setter Property="Background" Value="#0C2A1A"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                    <Setter Property="Background" Value="#0C1A2E"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                </DataGrid>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Validation Overlay -->
+            <Border x:Name="ValidationOverlay" Background="#0D1520" BorderBrush="#1C5778" BorderThickness="1" CornerRadius="4"
+                    Padding="8" Margin="0,0,0,0" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="VALIDATION TRACE" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="#4FBBD8" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="TbValidation" FontFamily="Consolas" FontSize="9" Foreground="#C8E8F7"
+                               TextWrapping="Wrap" LineHeight="14"
+                               Text="{Binding ValidationText}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

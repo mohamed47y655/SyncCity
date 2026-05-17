@@ -1,0 +1,301 @@
+<UserControl x:Class="SyncCity.Views.MemoryMatrixView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SyncCity.Views"
+             Background="#050510" Foreground="#D9F3FF" FontFamily="Consolas">
+    <UserControl.Resources>
+        <!-- Styles -->
+        <Style x:Key="CyberButton" TargetType="Button">
+            <Setter Property="Background" Value="#0A1320"/>
+            <Setter Property="Foreground" Value="#4FBBD8"/>
+            <Setter Property="BorderBrush" Value="#1C5778"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#132B45"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#060C14"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CyberTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#070D15"/>
+            <Setter Property="Foreground" Value="#E3F6FF"/>
+            <Setter Property="BorderBrush" Value="#1C5778"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="CaretBrush" Value="#4FBBD8"/>
+        </Style>
+
+        <Style x:Key="PanelBorder" TargetType="Border">
+            <Setter Property="Background" Value="#0A1320"/>
+            <Setter Property="BorderBrush" Value="#13364E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="4"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Top Bar -->
+            <RowDefinition Height="*"/>    <!-- Center Matrix & Left Panel -->
+            <RowDefinition Height="200"/>  <!-- Bottom Timeline & Metrics -->
+        </Grid.RowDefinitions>
+
+        <!-- TOP BAR -->
+        <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Grid.Column="0">
+                    <Button Content="⏯ Play/Pause" Command="{Binding PlayPauseCommand}" Style="{StaticResource CyberButton}" Margin="0,0,8,0"/>
+                    <Button Content="⏭ Step" Command="{Binding StepCommand}" Style="{StaticResource CyberButton}" Margin="0,0,8,0"/>
+                    <Button Content="⏹ Reset" Command="{Binding ResetCommand}" Style="{StaticResource CyberButton}" Margin="0,0,16,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Algorithm:" Foreground="#6A91A7" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding AvailableAlgorithms}" SelectedItem="{Binding SelectedAlgorithm}" DisplayMemberPath="Name" 
+                              Width="250" Margin="0,0,16,0"/>
+                    
+                    <TextBlock Text="RAM Capacity (Frames):" Foreground="#6A91A7" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Slider Minimum="1" Maximum="16" Value="{Binding TotalFrames}" Width="150" VerticalAlignment="Center" Margin="0,0,8,0" IsSnapToTickEnabled="True" TickFrequency="1"/>
+                    <TextBlock Text="{Binding TotalFrames}" Foreground="#4FBBD8" VerticalAlignment="Center" Width="20" FontWeight="Bold"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- CENTER AREA -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANEL: SPAWNER & AI -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource PanelBorder}">
+                    <StackPanel>
+                        <TextBlock Text="REFERENCE STRING" Foreground="#4FBBD8" FontWeight="Bold" Margin="0,0,0,16"/>
+
+                        <!-- Presets Section -->
+                        <TextBlock Text="Scenario Preset:" Foreground="#6A91A7" Margin="0,0,0,4"/>
+                        <ComboBox ItemsSource="{Binding AvailablePresets}" 
+                                  SelectedItem="{Binding SelectedPreset}" 
+                                  DisplayMemberPath="Name" 
+                                  Margin="0,0,0,16"/>
+
+                        <!-- Input Section -->
+                        <TextBlock Text="Add Page to Sequence" Foreground="#6A91A7" Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Text="{Binding CurrentPageInput, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberTextBox}" Margin="0,0,8,0">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding AddPageCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Grid.Column="1" Content="[ADD]" Command="{Binding AddPageCommand}" Style="{StaticResource CyberButton}" Width="80"/>
+                        </Grid>
+
+                        <!-- Display Section -->
+                        <TextBlock Text="Current Sequence" Foreground="#6A91A7" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding NewReferenceString}" Style="{StaticResource CyberTextBox}" IsReadOnly="True" Margin="0,0,0,12" TextWrapping="Wrap" Height="60"/>
+
+                        <Button Content="[+] INJECT PAGES" Command="{Binding InjectPagesCommand}" Style="{StaticResource CyberButton}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- AI ANALYSIS -->
+                <Border Grid.Row="1" Style="{StaticResource PanelBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        
+                        <TextBlock Grid.Row="0" Text="AI ANALYSIS" Foreground="#4FBBD8" FontWeight="Bold" Margin="0,0,0,16"/>
+                        <Button Grid.Row="1" Content="ANALYZE WITH AI" Command="{Binding AnalyzeCommand}" Style="{StaticResource CyberButton}" Foreground="#FF00FF" BorderBrush="#FF00FF" Margin="0,0,0,8"/>
+                        
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <TextBlock Text="{Binding AiAnalysisText}" Foreground="#C8E8F7" FontSize="14" TextWrapping="Wrap" LineHeight="20" FlowDirection="RightToLeft" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- THE MATRIX -->
+            <Border Grid.Column="1" Style="{StaticResource PanelBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="PHYSICAL MEMORY (RAM)" Foreground="#4FBBD8" FontWeight="Bold" Margin="0,0,0,16" HorizontalAlignment="Center" FontSize="18"/>
+                    
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding RAM}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" MaxWidth="800"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="120" Height="120" Margin="8" CornerRadius="8" Background="#050A10" 
+                                            BorderThickness="2" BorderBrush="{Binding AssignedPage.Color, FallbackValue='#13364E', TargetNullValue='#13364E'}">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="{Binding AssignedPage.Color, FallbackValue='Transparent', TargetNullValue='Transparent'}" BlurRadius="15" ShadowDepth="0"/>
+                                        </Border.Effect>
+                                        <Grid>
+                                            <TextBlock Text="{Binding FrameNumber, StringFormat='Frame {0}'}" Foreground="#6A91A7" FontSize="10" Margin="4" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                                            <TextBlock Text="{Binding AssignedPage.PageId, StringFormat='P{0}', FallbackValue='EMPTY', TargetNullValue='EMPTY'}" 
+                                                       Foreground="{Binding AssignedPage.Color, FallbackValue='#6A91A7', TargetNullValue='#6A91A7'}" 
+                                                       FontSize="36" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- BOTTOM AREA -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="300"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- REQUEST TIMELINE -->
+            <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    
+                    <TextBlock Text="REQUEST HISTORY" Foreground="#4FBBD8" FontWeight="Bold" Margin="0,0,0,8"/>
+                    
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding RequestHistory}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="2,0,2,0" Width="40" Background="#0A1320" BorderThickness="1" CornerRadius="2">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="#00FF00" /> <!-- Hit Default -->
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPageFault}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="#FF0000" /> <!-- Fault -->
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding PageId, StringFormat='P{0}'}" Foreground="{Binding Color}" FontWeight="Bold" HorizontalAlignment="Center" FontSize="14"/>
+                                            <TextBlock Foreground="#6A91A7" FontSize="8" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="HIT"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsPageFault}" Value="True">
+                                                                <Setter Property="Text" Value="FAULT"/>
+                                                                <Setter Property="Foreground" Value="#FF5555"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- METRICS -->
+            <Border Grid.Column="1" Style="{StaticResource PanelBorder}">
+                <StackPanel>
+                    <TextBlock Text="TELEMETRY" Foreground="#4FBBD8" FontWeight="Bold" Margin="0,0,0,16"/>
+                    
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Total Requests:" Foreground="#6A91A7"/>
+                        <TextBlock Grid.Column="1" Text="{Binding TotalRequests}" Foreground="#E3F6FF" FontWeight="Bold"/>
+                    </Grid>
+                    
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Page Hits:" Foreground="#6A91A7"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PageHits}" Foreground="#00FF00" FontWeight="Bold"/>
+                    </Grid>
+                    
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Page Faults:" Foreground="#6A91A7"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PageFaults}" Foreground="#FF0000" FontWeight="Bold"/>
+                    </Grid>
+                    
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Fault Rate:" Foreground="#6A91A7"/>
+                        <TextBlock Grid.Column="1" Text="{Binding PageFaultRate, StringFormat='{}{0:F1} %'}" Foreground="#E3F6FF" FontWeight="Bold" FontSize="16"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

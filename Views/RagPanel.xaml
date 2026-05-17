@@ -1,0 +1,31 @@
+<UserControl x:Class="SyncCity.Views.RagPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0A1320">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0"
+                   Text="RESOURCE ALLOCATION GRAPH"
+                   FontFamily="Consolas" FontSize="11"
+                   Foreground="#4FBBD8"
+                   Margin="12,10,12,6"/>
+
+        <!-- Canvas for 2D graph -->
+        <Border Grid.Row="1" 
+                Background="#070D15" 
+                BorderBrush="#13364E" 
+                BorderThickness="1" 
+                CornerRadius="4"
+                Margin="8,0,8,8">
+            <Canvas x:Name="RagCanvas" 
+                    ClipToBounds="True"
+                    SizeChanged="RagCanvas_SizeChanged"/>
+        </Border>
+    </Grid>
+</UserControl>

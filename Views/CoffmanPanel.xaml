@@ -1,0 +1,63 @@
+<UserControl x:Class="SyncCity.Views.CoffmanPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0A1320">
+    <Border Background="#0A1320" BorderBrush="#13364E" BorderThickness="1" CornerRadius="6" Padding="12">
+        <StackPanel>
+            <TextBlock Text="COFFMAN CONDITIONS" FontFamily="Consolas" FontSize="11" Foreground="#4FBBD8" Margin="0,0,0,10"/>
+
+            <!-- Mutual Exclusion -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="DotMutex" Width="10" Height="10" Fill="#2A3A4A" Stroke="#3A4A5A" StrokeThickness="1"/>
+                <TextBlock Grid.Column="1" Text="Mutual Exclusion" FontFamily="Consolas" FontSize="11" Foreground="#9FC0D2" Margin="8,0,0,0"/>
+                <TextBlock x:Name="LblMutex" Grid.Column="2" FontFamily="Consolas" FontSize="9" Foreground="#6A91A7"/>
+            </Grid>
+
+            <!-- Hold and Wait -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="DotHoldWait" Width="10" Height="10" Fill="#2A3A4A" Stroke="#3A4A5A" StrokeThickness="1"/>
+                <TextBlock Grid.Column="1" Text="Hold and Wait" FontFamily="Consolas" FontSize="11" Foreground="#9FC0D2" Margin="8,0,0,0"/>
+                <TextBlock x:Name="LblHoldWait" Grid.Column="2" FontFamily="Consolas" FontSize="9" Foreground="#6A91A7"/>
+            </Grid>
+
+            <!-- No Preemption -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="DotNoPreempt" Width="10" Height="10" Fill="#2A3A4A" Stroke="#3A4A5A" StrokeThickness="1"/>
+                <TextBlock Grid.Column="1" Text="No Preemption" FontFamily="Consolas" FontSize="11" Foreground="#9FC0D2" Margin="8,0,0,0"/>
+                <TextBlock x:Name="LblNoPreempt" Grid.Column="2" FontFamily="Consolas" FontSize="9" Foreground="#69F0AE" Text="ENFORCED"/>
+            </Grid>
+
+            <!-- Circular Wait -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="DotCircular" Width="10" Height="10" Fill="#2A3A4A" Stroke="#3A4A5A" StrokeThickness="1"/>
+                <TextBlock Grid.Column="1" Text="Circular Wait" FontFamily="Consolas" FontSize="11" Foreground="#9FC0D2" Margin="8,0,0,0"/>
+                <TextBlock x:Name="LblCircular" Grid.Column="2" FontFamily="Consolas" FontSize="9" Foreground="#6A91A7"/>
+            </Grid>
+
+            <!-- Warning Banner -->
+            <Border x:Name="DeadlockBanner" Background="#321010" BorderBrush="#FF4949" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="0,6,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="BannerText" Text="⚠ ALL CONDITIONS MET — DEADLOCK" FontFamily="Consolas" FontSize="10" FontWeight="Bold" Foreground="#FF6B6B" HorizontalAlignment="Center"/>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>
